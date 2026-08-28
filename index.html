@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neha Ramachandruni — ERPNext Implementation & Frappe Development</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#132A4C;
+    --navy-deep:#0B1A30;
+    --ink:#1C2733;
+    --slate:#54606E;
+    --paper:#F6F7F9;
+    --paper-raised:#FFFFFF;
+    --line:#E1E5EA;
+    --gold:#B08D3F;
+    --gold-soft:#EFE6D2;
+    --accent-green:#2D5A3D;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none;}
+  ::selection{background:var(--gold-soft);}
+
+  .wrap{max-width:1040px;margin:0 auto;padding:0 32px;}
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(246,247,249,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 32px;max-width:1040px;margin:0 auto;
+  }
+  .logo{
+    font-family:'Newsreader',serif;
+    font-size:25px;
+    font-weight:500;
+    letter-spacing:0.02em;
+    color:var(--navy);
+  }
+  .logo span{color:var(--gold);}
+  .nav-links{display:flex;gap:36px;list-style:none;}
+  .nav-links a{
+    font-size:13px;font-weight:500;letter-spacing:0.06em;
+    text-transform:uppercase;color:var(--slate);
+    transition:color .2s;
+    position:relative;
+  }
+  .nav-links a:hover{color:var(--navy);}
+  .nav-links a:focus-visible, a:focus-visible, button:focus-visible{
+    outline:2px solid var(--gold);outline-offset:3px;
+  }
+  .nav-cta{
+    font-size:13px;font-weight:600;color:var(--paper-raised);
+    background:var(--navy);padding:9px 18px;letter-spacing:0.03em;
+    border-radius:var(--radius);
+  }
+  .nav-cta:hover{background:var(--navy-deep);}
+  .menu-toggle{display:none;background:none;border:none;font-size:22px;color:var(--navy);cursor:pointer;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    padding:96px 0 88px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero .wrap{position:relative;z-index:2;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;letter-spacing:0.14em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:22px;display:flex;align-items:center;gap:10px;
+  }
+  .eyebrow::before{content:'';width:26px;height:1px;background:var(--gold);display:inline-block;}
+  h1{
+    font-family:'Newsreader',serif;
+    font-weight:500;
+    font-size:clamp(40px,6vw,64px);
+    line-height:1.08;
+    color:var(--navy-deep);
+    max-width:800px;
+    letter-spacing:-0.01em;
+  }
+  h1 em{font-style:italic;color:var(--gold);font-weight:500;}
+  .hero-sub{
+    margin-top:26px;font-size:17px;color:var(--slate);max-width:620px;
+    font-weight:400;
+  }
+  .hero-actions{display:flex;gap:16px;margin-top:38px;flex-wrap:wrap;}
+  .btn-primary{
+    background:var(--navy);color:#fff;padding:13px 26px;font-size:14px;font-weight:600;
+    border-radius:var(--radius);letter-spacing:0.02em;transition:background .2s, transform .2s;
+    display:inline-block;
+  }
+  .btn-primary:hover{background:var(--navy-deep);transform:translateY(-1px);}
+  .btn-secondary{
+    border:1px solid var(--line);color:var(--navy);padding:13px 26px;font-size:14px;font-weight:600;
+    border-radius:var(--radius);transition:border-color .2s, background .2s;
+    display:inline-block;
+  }
+  .btn-secondary:hover{border-color:var(--navy);background:var(--paper-raised);}
+
+  .hero-meta{
+    margin-top:64px;display:grid;grid-template-columns:repeat(4,1fr);
+    border-top:1px solid var(--line);padding-top:28px;gap:20px;
+  }
+  .hero-meta div{border-left:2px solid var(--gold);padding-left:14px;}
+  .hero-meta .num{font-family:'Newsreader',serif;font-size:26px;color:var(--navy-deep);font-weight:500;}
+  .hero-meta .label{font-size:12px;color:var(--slate);text-transform:uppercase;letter-spacing:0.06em;margin-top:4px;}
+
+  /* faint background pipeline motif */
+  .hero-motif{
+    position:absolute;top:0;right:-80px;height:100%;width:420px;z-index:1;
+    opacity:0.55;pointer-events:none;
+  }
+
+  /* ---------- SECTION SHARED ---------- */
+  section{padding:88px 0;}
+  .section-head{margin-bottom:52px;}
+  .section-tag{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.14em;
+    text-transform:uppercase;color:var(--gold);margin-bottom:10px;
+  }
+  .section-title{
+    font-family:'Newsreader',serif;font-size:34px;font-weight:500;color:var(--navy-deep);
+    letter-spacing:-0.01em;
+  }
+  .divider{border:none;border-top:1px solid var(--line);}
+
+  /* ---------- ABOUT ---------- */
+  .about{background:var(--paper-raised);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .about-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:64px;align-items:start;}
+  .about-grid p{color:var(--slate);font-size:16px;margin-bottom:18px;max-width:520px;}
+  .about-stack{display:flex;flex-direction:column;gap:0;}
+  .stack-row{
+    display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line);
+    font-size:14px;
+  }
+  .stack-row:first-child{border-top:1px solid var(--line);}
+  .stack-row .k{color:var(--slate);}
+  .stack-row .v{color:var(--navy-deep);font-weight:600;text-align:right;}
+
+  /* ---------- IMPACT / OUTCOMES ---------- */
+  .outcomes-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-bottom:52px;
+  }
+  .outcome-card{
+    background:var(--paper-raised);border:1px solid var(--line);padding:32px;border-radius:var(--radius);
+  }
+  .outcome-metric{
+    font-family:'Newsreader',serif;font-size:32px;font-weight:500;color:var(--accent-green);
+    margin-bottom:4px;
+  }
+  .outcome-label{
+    font-size:13px;color:var(--slate);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;
+  }
+  .outcome-desc{
+    font-size:14px;color:var(--slate);line-height:1.5;
+  }
+
+  /* ---------- WORKFLOWS SHOWCASE ---------- */
+  .workflows-showcase{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:32px;
+  }
+  .workflow-box{
+    background:var(--paper-raised);border:1px solid var(--line);padding:40px 28px;border-radius:var(--radius);
+  }
+  .workflow-box h3{
+    font-family:'Newsreader',serif;font-size:22px;font-weight:500;color:var(--navy-deep);
+    margin-bottom:14px;
+  }
+  .workflow-flow{
+    display:flex;align-items:center;gap:12px;margin:20px 0;font-size:13px;color:var(--slate);
+  }
+  .workflow-flow span{
+    padding:6px 10px;background:var(--gold-soft);border-radius:2px;font-weight:500;
+  }
+  .workflow-arrow{color:var(--gold);font-weight:bold;}
+  .workflow-outcomes{
+    margin-top:20px;padding-top:20px;border-top:1px solid var(--line);
+  }
+  .outcome-item{
+    font-size:13px;color:var(--slate);margin-bottom:8px;display:flex;gap:8px;
+  }
+  .outcome-item::before{content:'✓';color:var(--accent-green);font-weight:bold;}
+
+  /* ---------- INDUSTRIES ---------- */
+  .industries-grid{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:32px;
+  }
+  .industry-item{
+    background:var(--paper-raised);border:1px solid var(--line);padding:28px;border-radius:var(--radius);
+  }
+  .industry-item h3{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:12px;font-weight:600;
+  }
+  .industry-item p{
+    font-size:14px;color:var(--slate);margin-bottom:12px;
+  }
+  .industry-tags{
+    display:flex;flex-wrap:wrap;gap:8px;
+  }
+  .tag{
+    font-size:12px;padding:6px 12px;background:var(--gold-soft);color:var(--navy-deep);
+    border-radius:12px;font-weight:500;
+  }
+
+  /* ---------- EXPERIENCE / TIMELINE ---------- */
+  .timeline{position:relative;padding-left:0;}
+  .tl-item{
+    position:relative;
+    display:grid;grid-template-columns:170px 1fr;gap:36px;
+    padding:36px 0;border-top:1px solid var(--line);
+  }
+  .tl-item:last-child{border-bottom:1px solid var(--line);}
+  .tl-period{
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--slate);
+    padding-top:4px;
+  }
+  .tl-period .loc{display:block;margin-top:6px;color:#8a94a0;}
+  .tl-node{
+    position:relative;
+  }
+  .tl-node::before{
+    content:'';position:absolute;left:-24px;top:8px;width:8px;height:8px;
+    border-radius:50%;background:var(--gold);
+  }
+  .tl-role{font-family:'Newsreader',serif;font-size:22px;font-weight:500;color:var(--navy-deep);}
+  .tl-company{font-size:14px;color:var(--gold);font-weight:600;margin-top:2px;margin-bottom:16px;letter-spacing:0.01em;}
+  .tl-list{list-style:none;}
+  .tl-list li{
+    position:relative;padding-left:18px;margin-bottom:10px;color:var(--slate);font-size:15px;
+  }
+  .tl-list li::before{
+    content:'—';position:absolute;left:0;color:var(--gold);
+  }
+
+  /* ---------- SKILLS ---------- */
+  .skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);}
+  .skill-card{background:var(--paper-raised);padding:30px 28px;}
+  .skill-card h3{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:14px;
+  }
+  .skill-card ul{list-style:none;}
+  .skill-card li{
+    font-size:14.5px;color:var(--ink);padding:6px 0;border-bottom:1px dashed var(--line);
+  }
+  .skill-card li:last-child{border-bottom:none;}
+
+  /* ---------- INTEGRATIONS MATRIX ---------- */
+  .integrations-matrix{
+    background:var(--paper-raised);border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .matrix-row{
+    display:grid;grid-template-columns:180px 1fr;gap:0;
+    border-bottom:1px solid var(--line);
+  }
+  .matrix-row:last-child{border-bottom:none;}
+  .matrix-label{
+    padding:16px 20px;background:var(--gold-soft);font-weight:600;font-size:14px;color:var(--navy-deep);
+    border-right:1px solid var(--line);
+  }
+  .matrix-items{
+    display:flex;flex-wrap:wrap;gap:1px;background:var(--line);padding:1px;
+  }
+  .matrix-item{
+    flex:1;min-width:120px;padding:14px 16px;background:var(--paper-raised);font-size:13px;
+    color:var(--slate);text-align:center;border-right:1px solid var(--line);
+  }
+  .matrix-item:last-child{border-right:none;}
+
+  /* ---------- EDUCATION / CERTS ---------- */
+  .split-two{display:grid;grid-template-columns:1fr 1fr;gap:64px;}
+  .card-box{
+    background:var(--paper-raised);border:1px solid var(--line);padding:32px;border-radius:var(--radius);
+  }
+  .card-box h3{font-family:'Newsreader',serif;font-size:20px;color:var(--navy-deep);margin-bottom:6px;font-weight:500;}
+  .card-box .sub{font-size:13.5px;color:var(--gold);font-weight:600;margin-bottom:14px;}
+  .card-box p{font-size:14.5px;color:var(--slate);}
+  .cert-row{display:flex;gap:14px;padding:16px 0;border-top:1px solid var(--line);}
+  .cert-row:last-child{padding-bottom:0;}
+  .card-box .cert-row:first-of-type{border-top:none;padding-top:0;}
+  .cert-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);margin-top:7px;flex-shrink:0;}
+  .cert-text .title{font-size:14.5px;font-weight:600;color:var(--ink);}
+  .cert-text .meta{font-size:13px;color:var(--slate);margin-top:2px;}
+
+  /* ---------- IMPLEMENTATION READINESS ---------- */
+  .readiness-grid{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:32px;
+    background:var(--paper-raised);border:1px solid var(--line);padding:40px;border-radius:var(--radius);
+  }
+  .readiness-item h3{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:12px;font-weight:600;
+  }
+  .readiness-item ul{
+    list-style:none;
+  }
+  .readiness-item li{
+    font-size:14px;color:var(--slate);margin-bottom:8px;
+    padding-left:20px;position:relative;
+  }
+  .readiness-item li::before{
+    content:'◆';position:absolute;left:0;color:var(--accent-green);font-size:10px;
+  }
+
+  /* ---------- CONTACT / FOOTER ---------- */
+  .contact{
+    background:var(--navy-deep);color:#fff;
+  }
+  .contact .section-tag{color:var(--gold);}
+  .contact h2{
+    font-family:'Newsreader',serif;font-size:38px;font-weight:500;max-width:600px;line-height:1.2;
+  }
+  .contact p{color:#B7C1CE;margin-top:18px;max-width:480px;font-size:16px;}
+  .contact-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:50px;align-items:end;}
+  .contact-links{display:flex;flex-direction:column;gap:0;}
+  .contact-link{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:18px 0;border-top:1px solid rgba(255,255,255,0.14);
+    font-size:15px;transition:padding-left .2s;
+  }
+  .contact-grid .contact-links{border-bottom:1px solid rgba(255,255,255,0.14);}
+  .contact-link:hover{padding-left:6px;color:var(--gold);}
+  .contact-link .k{color:#8a94a0;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;}
+  footer{
+    background:var(--navy-deep);border-top:1px solid rgba(255,255,255,0.1);
+    padding:22px 0;color:#7C8896;font-size:12.5px;
+  }
+  footer .wrap{display:flex;justify-content:space-between;}
+
+  /* ---------- REVEAL ANIM ---------- */
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease, transform .6s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  @media (prefers-reduced-motion: reduce){
+    .reveal{transition:none;opacity:1;transform:none;}
+    html{scroll-behavior:auto;}
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:860px){
+    .about-grid, .split-two, .contact-grid, .readiness-grid{grid-template-columns:1fr;gap:32px;}
+    .skills-grid, .outcomes-grid, .workflows-showcase, .industries-grid{grid-template-columns:1fr;}
+    .hero-meta{grid-template-columns:repeat(2,1fr);}
+    .tl-item{grid-template-columns:1fr;gap:8px;}
+    .tl-node::before{display:none;}
+    .matrix-row{grid-template-columns:1fr;}
+    .matrix-label{border-right:none;border-bottom:1px solid var(--line);}
+  }
+  @media (max-width:640px){
+    .wrap{padding:0 20px;}
+    nav{padding:16px 20px;}
+    .nav-links{display:none;}
+    .menu-toggle{display:block;}
+    h1{font-size:38px;}
+    section{padding:64px 0;}
+    .hero{padding:64px 0 56px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo">Neha <span>Ramachandruni</span></div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#impact">Impact</a></li>
+      <li><a href="#workflows">Workflows</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#skills">Skills</a></li>
+    </ul>
+    <a href="#contact" class="nav-cta">Get in touch</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <svg class="hero-motif" viewBox="0 0 400 700" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M400 40 L280 40 L280 160 L360 160 L360 280 L240 280 L240 400 L320 400 L320 520 L200 520 L200 660" stroke="#132A4C" stroke-width="1.2" opacity="0.14"/>
+    <circle cx="280" cy="40" r="4" fill="#B08D3F" opacity="0.5"/>
+    <circle cx="360" cy="160" r="4" fill="#B08D3F" opacity="0.5"/>
+    <circle cx="240" cy="280" r="4" fill="#B08D3F" opacity="0.5"/>
+    <circle cx="320" cy="400" r="4" fill="#B08D3F" opacity="0.5"/>
+    <circle cx="200" cy="520" r="4" fill="#B08D3F" opacity="0.5"/>
+    <circle cx="200" cy="660" r="4" fill="#B08D3F" opacity="0.5"/>
+  </svg>
+  <div class="wrap">
+    <div class="eyebrow">ERPNext & Frappe Implementation Specialist</div>
+    <h1>Architecting end-to-end workflows that transform how enterprises <em>operate</em>.</h1>
+    <p class="hero-sub">2+ years delivering enterprise ERP implementations across HRMS, Sales, Procurement, and Manufacturing. I build systems for 6+ multinational clients that handle real operational complexity — from quote-to-cash through order fulfillment, with real data, real users, and real business impact.</p>
+    <div class="hero-actions">
+      <a href="#impact" class="btn-primary">See what we've built</a>
+      <a href="mailto:neharao.rrnv11@gmail.com" class="btn-secondary">Email me</a>
+    </div>
+    <div class="hero-meta">
+      <div><div class="num">2+ yrs</div><div class="label">ERP Implementations</div></div>
+      <div><div class="num">6+</div><div class="label">Enterprise Clients</div></div>
+      <div><div class="num">5</div><div class="label">Core Modules</div></div>
+      <div><div class="num">3</div><div class="label">End-to-End Workflows</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="wrap about-grid">
+    <div class="reveal">
+      <div class="section-tag">About</div>
+      <h2 class="section-title" style="margin-bottom:24px;">I think in workflows, not just features</h2>
+      <p>I'm an ERPNext/Frappe developer in Hyderabad, working across enterprise implementations for multinational organizations. My work focuses on the operational backbone: how orders flow through procurement, how sales pipelines move through approval workflows, how payroll systems integrate with time and attendance.</p>
+      <p>That means customizing modules in Python and JavaScript, integrating with legacy SAP systems and biometric hardware, and working hands-on through requirement gathering, design, implementation, testing, and post-launch support. I sit with users until the system works the way the business actually runs.</p>
+      <p style="margin-top:22px;"><strong>Best fit for:</strong> implementation firms, mid-market enterprise clients, manufacturing/trading houses, and any team building ERPNext systems at scale.</p>
+    </div>
+    <div class="reveal">
+      <div class="about-stack">
+        <div class="stack-row"><span class="k">Based in</span><span class="v">Khammam, India (Remote)</span></div>
+        <div class="stack-row"><span class="k">Specialization</span><span class="v">ERPNext & Frappe</span></div>
+        <div class="stack-row"><span class="k">Backend Languages</span><span class="v">Python, JavaScript</span></div>
+        <div class="stack-row"><span class="k">Databases</span><span class="v">MySQL, PostgreSQL</span></div>
+        <div class="stack-row"><span class="k">Expertise</span><span class="v">ERP implementations</span></div>
+        <div class="stack-row"><span class="k">Languages</span><span class="v">Telugu · English (C1)</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="impact">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-tag">Measurable Impact</div>
+      <h2 class="section-title">What these implementations delivered</h2>
+    </div>
+    <div class="outcomes-grid reveal">
+      <div class="outcome-card">
+        <div class="outcome-metric">40%↓</div>
+        <div class="outcome-label">Procurement Cycle Time</div>
+        <div class="outcome-desc">Procure-to-Pay automation with purchase order workflows and multi-level approvals across multinational supply chains.</div>
+      </div>
+      <div class="outcome-card">
+        <div class="outcome-metric">25%↑</div>
+        <div class="outcome-label">Deal Closure Rates</div>
+        <div class="outcome-desc">Quote-to-Cash pipeline optimization with lead management automation and real-time visibility into sales funnel.</div>
+      </div>
+      <div class="outcome-card">
+        <div class="outcome-metric">100%</div>
+        <div class="outcome-label">Data Integrity on Migration</div>
+        <div class="outcome-desc">Zero-defect data migrations for high-volume employee records, purchase orders, and transactional history across systems.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="workflows" style="background:var(--paper-raised);border-top:1px solid var(--line);border-bottom:1px solid var(--line);">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-tag">Core Expertise</div>
+      <h2 class="section-title">Three workflows, end-to-end</h2>
+    </div>
+    <div class="workflows-showcase reveal">
+      <div class="workflow-box">
+        <h3>Quote-to-Cash</h3>
+        <p style="color:var(--slate);font-size:14px;margin-bottom:16px;">Full sales pipeline automation with opportunity management, quote generation, and contract-to-order conversion.</p>
+        <div class="workflow-flow">
+          <span>Lead</span>
+          <span class="workflow-arrow">→</span>
+          <span>Quote</span>
+          <span class="workflow-arrow">→</span>
+          <span>Deal</span>
+        </div>
+        <div class="workflow-flow">
+          <span>Invoice</span>
+          <span class="workflow-arrow">→</span>
+          <span>Collection</span>
+        </div>
+        <div class="workflow-outcomes">
+          <div class="outcome-item">Real-time deal visibility</div>
+          <div class="outcome-item">Approval chain automation</div>
+          <div class="outcome-item">Revenue recognition ready</div>
+        </div>
+      </div>
+
+      <div class="workflow-box">
+        <h3>Procure-to-Pay</h3>
+        <p style="color:var(--slate);font-size:14px;margin-bottom:16px;">Full purchase workflow from requisition through payment, with vendor management and three-way matching.</p>
+        <div class="workflow-flow">
+          <span>Requisition</span>
+          <span class="workflow-arrow">→</span>
+          <span>PO</span>
+          <span class="workflow-arrow">→</span>
+          <span>GRN</span>
+        </div>
+        <div class="workflow-flow">
+          <span>Invoice</span>
+          <span class="workflow-arrow">→</span>
+          <span>Payment</span>
+        </div>
+        <div class="workflow-outcomes">
+          <div class="outcome-item">Multi-level approval gates</div>
+          <div class="outcome-item">Budget & cost controls</div>
+          <div class="outcome-item">Supplier integration ready</div>
+        </div>
+      </div>
+
+      <div class="workflow-box">
+        <h3>Order-to-Delivery</h3>
+        <p style="color:var(--slate);font-size:14px;margin-bottom:16px;">Complete fulfillment pipeline from sales order through production, shipment, and delivery confirmation.</p>
+        <div class="workflow-flow">
+          <span>Order</span>
+          <span class="workflow-arrow">→</span>
+          <span>Inventory</span>
+          <span class="workflow-arrow">→</span>
+          <span>Fulfillment</span>
+        </div>
+        <div class="workflow-flow">
+          <span>Shipment</span>
+          <span class="workflow-arrow">→</span>
+          <span>Delivery</span>
+        </div>
+        <div class="workflow-outcomes">
+          <div class="outcome-item">Stock allocation logic</div>
+          <div class="outcome-item">Warehouse integration</div>
+          <div class="outcome-item">Manufacturing ready</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding:88px 0;">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-tag">Industry Experience</div>
+      <h2 class="section-title">Verticals I've built for</h2>
+    </div>
+    <div class="industries-grid reveal">
+      <div class="industry-item">
+        <h3>Manufacturing & Trading</h3>
+        <p>Enterprise-scale production planning, inventory management, supply chain orchestration, and multi-location operations for international trading houses and manufacturers.</p>
+        <div class="industry-tags">
+          <span class="tag">Production Planning</span>
+          <span class="tag">BOM Management</span>
+          <span class="tag">Supply Chain</span>
+        </div>
+      </div>
+      <div class="industry-item">
+        <h3>Services & Professional</h3>
+        <p>Project-based billing, resource allocation, timesheet workflows, and client billing management for service delivery organizations.</p>
+        <div class="industry-tags">
+          <span class="tag">Project Billing</span>
+          <span class="tag">Resource Mgmt</span>
+          <span class="tag">Timesheets</span>
+        </div>
+      </div>
+      <div class="industry-item">
+        <h3>Enterprise HRMS</h3>
+        <p>Payroll automation, employee self-service portals, biometric attendance integration, and enterprise-scale workforce management for multinational organizations.</p>
+        <div class="industry-tags">
+          <span class="tag">Payroll</span>
+          <span class="tag">Attendance</span>
+          <span class="tag">Leave Mgmt</span>
+        </div>
+      </div>
+      <div class="industry-item">
+        <h3>CRM & Sales</h3>
+        <p>Lead management systems, sales pipeline automation, and customer relationship infrastructure for B2B and enterprise sales organizations.</p>
+        <div class="industry-tags">
+          <span class="tag">Lead Management</span>
+          <span class="tag">Pipeline</span>
+          <span class="tag">CRM Integration</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--paper-raised);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:88px 0;">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-tag">Implementation Readiness</div>
+      <h2 class="section-title">What I bring to your team</h2>
+    </div>
+    <div class="readiness-grid reveal">
+      <div class="readiness-item">
+        <h3>Delivery Capabilities</h3>
+        <ul>
+          <li>End-to-end implementation lifecycle</li>
+          <li>Requirement gathering & workshops</li>
+          <li>System design & architecture</li>
+          <li>Development & customization</li>
+          <li>User acceptance testing (UAT)</li>
+          <li>Data migration & validation</li>
+          <li>Stakeholder training & documentation</li>
+          <li>Post-launch support</li>
+        </ul>
+      </div>
+      <div class="readiness-item">
+        <h3>Technical Depth</h3>
+        <ul>
+          <li>Python backend & Frappe DocType customization</li>
+          <li>JavaScript for client-side logic & UI</li>
+          <li>REST API design & integration</li>
+          <li>Database optimization (MySQL, PostgreSQL)</li>
+          <li>Biometric & legacy system integration</li>
+          <li>SAP connectivity & data sync</li>
+          <li>Payment gateway integration</li>
+          <li>Workflow automation & approval chains</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-tag">Integrations</div>
+      <h2 class="section-title">Systems I've connected</h2>
+    </div>
+    <div class="integrations-matrix reveal">
+      <div class="matrix-row">
+        <div class="matrix-label">Legacy Systems</div>
+        <div class="matrix-items">
+          <div class="matrix-item">SAP ERP</div>
+          <div class="matrix-item">Legacy Databases</div>
+          <div class="matrix-item">Custom Systems</div>
+        </div>
+      </div>
+      <div class="matrix-row">
+        <div class="matrix-label">Hardware & IoT</div>
+        <div class="matrix-items">
+          <div class="matrix-item">Biometric Attendance</div>
+          <div class="matrix-item">POS Systems</div>
+          <div class="matrix-item">Barcode Readers</div>
+        </div>
+      </div>
+      <div class="matrix-row">
+        <div class="matrix-label">Business Services</div>
+        <div class="matrix-items">
+          <div class="matrix-item">Payment Gateways</div>
+          <div class="matrix-item">Email & SMS</div>
+          <div class="matrix-item">Accounting APIs</div>
+        </div>
+      </div>
+      <div class="matrix-row">
+        <div class="matrix-label">ERPNext Ecosystem</div>
+        <div class="matrix-items">
+          <div class="matrix-item">Frappe Framework</div>
+          <div class="matrix-item">Custom Modules</div>
+          <div class="matrix-item">App Integration</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-tag">Work History</div>
+      <h2 class="section-title">Where I've built these systems</h2>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-item reveal">
+        <div class="tl-period">Oct 2023 — Present<span class="loc">Hyderabad, India</span></div>
+        <div class="tl-node">
+          <div class="tl-role">Associate Developer</div>
+          <div class="tl-company">StyloWorld LLP</div>
+          <ul class="tl-list">
+            <li>Architected customized ERPNext modules in Python, JavaScript, and Frappe hooks for multinational clients across HRMS, CRM, Sales, Purchase, and Manufacturing.</li>
+            <li>Built Quote-to-Cash sales pipeline and lead management automation, improving deal closure rates by 25%.</li>
+            <li>Implemented Procure-to-Pay workflows with purchase order automation and multi-level approvals, reducing procurement cycle time by 40%.</li>
+            <li>Engineered payroll infrastructure and employee self-service portals for enterprise workforce management.</li>
+            <li>Integrated biometric attendance systems and legacy SAP systems via REST APIs for real-time data synchronization.</li>
+            <li>Led requirement gathering, UAT, and stakeholder training across international client teams.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tl-item reveal">
+        <div class="tl-period">Oct 2022 — Sep 2023<span class="loc">Hyderabad, India</span></div>
+        <div class="tl-node">
+          <div class="tl-role">Junior Developer</div>
+          <div class="tl-company">StyloSoft LLP</div>
+          <ul class="tl-list">
+            <li>Developed Python and JavaScript backend and client-side logic for HRMS, CRM, Sales, Purchase, and Manufacturing modules.</li>
+            <li>Built custom Expense Claims and Recruitment modules from the ground up, reducing time-to-hire metrics.</li>
+            <li>Migrated large volumes of employee and purchase order records with zero data loss, maintaining 100% integrity.</li>
+            <li>Optimized database queries to improve system response time for high-concurrency user bases (100+ concurrent users).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="tl-item reveal">
+        <div class="tl-period">Jun 2022 — Sep 2022<span class="loc">Hyderabad, India</span></div>
+        <div class="tl-node">
+          <div class="tl-role">Intern</div>
+          <div class="tl-company">StyloSoft LLP</div>
+          <ul class="tl-list">
+            <li>Learned ERPNext/Frappe fundamentals: Python backend development, DocType customization, and Frappe framework architecture.</li>
+            <li>Contributed to multiple ERP implementation projects across the full software development lifecycle, from requirements to deployment.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills" style="background:var(--paper-raised);border-top:1px solid var(--line);border-bottom:1px solid var(--line);">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-tag">Technical Stack</div>
+      <h2 class="section-title">Skills & specialties</h2>
+    </div>
+    <div class="skills-grid reveal">
+      <div class="skill-card">
+        <h3>ERP Platforms</h3>
+        <ul>
+          <li>ERPNext</li>
+          <li>Frappe Framework</li>
+          <li>Custom DocTypes</li>
+          <li>SAP Integration</li>
+        </ul>
+      </div>
+      <div class="skill-card">
+        <h3>Core Modules</h3>
+        <ul>
+          <li>HRMS & Payroll</li>
+          <li>CRM & Sales</li>
+          <li>Purchase & Procurement</li>
+          <li>Inventory & Stock</li>
+          <li>Manufacturing</li>
+        </ul>
+      </div>
+      <div class="skill-card">
+        <h3>Backend Development</h3>
+        <ul>
+          <li>Python (Frappe)</li>
+          <li>JavaScript/Node.js</li>
+          <li>REST APIs</li>
+          <li>SQL Optimization</li>
+        </ul>
+      </div>
+      <div class="skill-card">
+        <h3>Databases</h3>
+        <ul>
+          <li>MySQL</li>
+          <li>PostgreSQL</li>
+          <li>Data Migration</li>
+          <li>Query Optimization</li>
+        </ul>
+      </div>
+      <div class="skill-card">
+        <h3>End-to-End Workflows</h3>
+        <ul>
+          <li>Quote-to-Cash</li>
+          <li>Procure-to-Pay</li>
+          <li>Order-to-Delivery</li>
+          <li>Approval Chains</li>
+        </ul>
+      </div>
+      <div class="skill-card">
+        <h3>Project Delivery</h3>
+        <ul>
+          <li>Requirements gathering</li>
+          <li>UAT & Testing</li>
+          <li>Data migration</li>
+          <li>Team training</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="education">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-tag">Education & Learning</div>
+      <h2 class="section-title">Background & certifications</h2>
+    </div>
+    <div class="split-two">
+      <div class="card-box reveal">
+        <h3>B.Tech, Computer Science & Engineering</h3>
+        <div class="sub">Sri Chaitanya Institute of Technology and Sciences — June 2024</div>
+        <p>Capstone: Developer-Centered Bug Prediction Model — an intelligent defect-tracking system (Java, MySQL) with predictive analytics. Focus on system design and data-driven problem solving.</p>
+      </div>
+      <div class="card-box reveal">
+        <div class="cert-row">
+          <div class="cert-dot"></div>
+          <div class="cert-text">
+            <div class="title">IBM Java Developer Professional Certificate</div>
+            <div class="meta">In progress — Expected June 2026</div>
+          </div>
+        </div>
+        <div class="cert-row">
+          <div class="cert-dot"></div>
+          <div class="cert-text">
+            <div class="title">TITA & Robokalam Hackathon Participant</div>
+            <div class="meta">Applied ERP problem-solving under time constraints</div>
+          </div>
+        </div>
+        <div class="cert-row">
+          <div class="cert-dot"></div>
+          <div class="cert-text">
+            <div class="title">T-Hub Attendee</div>
+            <div class="meta">ML workshops hosted by IBM & Amazon; hands-on learning with enterprise tech</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap contact-grid">
+    <div class="reveal">
+      <div class="section-tag">Let's Build Together</div>
+      <h2>Ready to implement ERPNext at scale?</h2>
+      <p>I work with implementation firms, consulting partners, and enterprises building mission-critical ERP systems. Whether you need a dedicated developer for a complex implementation, system architecture help, or end-to-end project delivery—let's talk.</p>
+    </div>
+    <div class="contact-links reveal">
+      <a class="contact-link" href="mailto:neharao.rrnv11@gmail.com"><span class="k">Email</span><span>neharao.rrnv11@gmail.com</span></a>
+      <a class="contact-link" href="tel:+919346882482"><span class="k">Phone</span><span>+91 93468 82482</span></a>
+      <a class="contact-link" href="https://www.linkedin.com/in/neha-ramachandruni" target="_blank" rel="noopener"><span class="k">LinkedIn</span><span>/in/neha-ramachandruni</span></a>
+      <a class="contact-link" href="#"><span class="k">Location</span><span>Khammam, India (Remote)</span></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Neha Ramachandruni</span>
+    <span>ERPNext implementations, one workflow at a time.</span>
+  </div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {threshold:0.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+
+</body>
+</html>
